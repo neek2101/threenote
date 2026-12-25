@@ -9,9 +9,9 @@
 <main><header><button id="back">‹ Все</button><button id="folder"></button><button id="star" aria-label="Избранное"></button><button id="trash"></button></header>
 <input id="title" placeholder="Без названия"><textarea id="body" placeholder="Начните писать…"></textarea><footer id="info"></footer></main>
 <section id="empty" hidden><h2>С чего начнём?</h2><button id="start">Создать заметку</button></section>
-<dialog><header><b>Настройки</b><button id="close">✕</button></header><p id="account"></p><button id="login">Войти через Google</button><button id="sync">Синхронизировать</button><hr><button id="export">Скачать копию JSON</button><button id="import">Импорт копии</button><input type="file" hidden id="file" accept=".json"><p>При импорте создаются отдельные копии. Для переноса локальных записей в аккаунт экспортируйте их перед входом.</p></dialog>
+<dialog><header><b>Настройки</b><button id="close">✕</button></header><p id="account"></p><form id="mail"><input id="email" placeholder="Электронная почта" type="email" required autocomplete="email"><button>Получить ссылку для входа</button><p>Откройте ссылку из письма в том же браузере на этом устройстве.</p><p id="msg" role="status"></p></form><button id="login">Войти через Google</button><button id="sync">Синхронизировать</button><hr><button id="export">Скачать копию JSON</button><button id="import">Импорт копии</button><input type="file" hidden id="file" accept=".json"><p>При импорте создаются отдельные копии. Для переноса локальных записей в аккаунт экспортируйте их перед входом.</p></dialog>
 <script>
-const URL_DB='', KEY='' // Supabase URL and publishable key
+const URL_DB='https://criekvpbhzymscapiewi.supabase.co', KEY='sb_publishable_ZvnoI4RDmZ2dw8Ws_hP5Cg_jdmg-EdX' // Supabase URL and publishable key
 const $=s=>document.querySelector(s), id=()=>crypto.randomUUID(), sessionKey='tn-session:'+URL_DB+location.pathname
 let session=JSON.parse(localStorage.getItem(sessionKey)), notes=[], current, filter='',busy=false,timer,db,failed=false
 const state=t=>$('#state').textContent=t
@@ -80,6 +80,20 @@ async function token(kind,data){
  if(session&&session.user.id!==result.user.id)throw Error()
  session=result;session.until=Date.now()+result.expires_in*1000;localStorage.setItem(sessionKey,JSON.stringify(session))
 }
+$('#mail').onsubmit=async e=>{
+ e.preventDefault()
+ const button=e.submitter
+ button.disabled=true
+ try{
+ const verifier=id()+id()
+ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))
+ const challenge=btoa(String.fromCharCode(...new Uint8Array(hash))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
+ await api('/auth/v1/otp','POST',{code_challenge:challenge,code_challenge_method:'s256',email:$('#email').value.trim(),create_user:true})
+ localStorage.setItem(sessionKey+'-pkce',verifier)
+ $('#msg').textContent='Проверьте почту и папку «Спам».'
+ }catch{$('#msg').textContent='Не удалось отправить ссылку. Используйте почту владельца Supabase и проверьте лимит писем.'}
+ finally{button.disabled=false}
+}
 $('#login').onclick=async()=>{
  if(session){if(notes.some(n=>n.dirty)&&!confirm('Не все записи отправлены. Они останутся в этом браузере до следующего входа. Выйти?'))return
  localStorage.removeItem(sessionKey);location.reload();return}
@@ -91,7 +105,7 @@ $('#login').onclick=async()=>{
 }
 const table='/rest/v1/tn_notes'
 async function sync(){
- if(!session||!db||busy||failed)return
+ if(!session||!db||busy||failed||localStorage.getItem(sessionKey)===null)return
  busy=true;state('Синхронизация…')
  try{
  if(session.until<Date.now()+60000)await token('refresh_token',{refresh_token:session.refresh_token})
@@ -129,14 +143,17 @@ async function sync(){
 }
 $('#sync').onclick=()=>{$('dialog').close();sync()}
 async function init(){
+ if(location.hash.includes('error=')){history.replaceState(null,'',location.pathname);alert('Ссылка недействительна или устарела. Запросите новую.')}
  const code=new URLSearchParams(location.search).get('code')
- if(code&&sessionStorage.tnVerifier&&URL_DB){
+ const verifier=sessionStorage.tnVerifier||localStorage.getItem(sessionKey+'-pkce')
+ if(code&&!verifier)alert('Откройте ссылку в браузере, где запросили вход.')
+ if(code&&verifier&&URL_DB){
  history.replaceState(null,'',location.pathname)
- try{await token('pkce',{auth_code:code,code_verifier:sessionStorage.tnVerifier});sessionStorage.removeItem('tnVerifier')}catch{alert('Ошибка входа. Повторите авторизацию.')}
+ try{await token('pkce',{auth_code:code,code_verifier:verifier});sessionStorage.removeItem('tnVerifier');localStorage.removeItem(sessionKey+'-pkce')}catch{alert('Ошибка входа. Повторите авторизацию.')}
  }
  $('#account').textContent=session?.user.email||'Локальный блокнот на этом устройстве'
  $('#login').textContent=session?'Выйти на устройстве':'Войти через Google'
- $('#sync').hidden=!session
+ $('#mail').hidden=!!session;$('#login').hidden=!session;$('#sync').hidden=!session
  const req=indexedDB.open('ThreeNote:'+location.pathname+':'+(session?.user.id||'guest'),1)
  req.onupgradeneeded=()=>req.result.createObjectStore('notes',{keyPath:'id'})
  req.onerror=()=>alert('Нет доступа к IndexedDB')
@@ -150,6 +167,7 @@ async function init(){
  sync();setInterval(()=>{if(!document.hidden)sync()},20000);window.ononline=sync
  }}
 }
+window.addEventListener('storage',e=>{if(e.key===sessionKey&&(!e.newValue||JSON.parse(e.newValue).user.id!==session?.user.id))location.reload()})
 document.body.inert=true
 init()
 if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js')
