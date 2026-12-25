@@ -1,0 +1,156 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#183c34"><title>ThreeNote</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#203b33;font:15px system-ui;display:flex;height:100dvh;background:#fdfcf8}aside,main{display:flex;flex-direction:column;gap:14px;padding:24px;min-width:0}aside{width:326px;background:#eff1ea;border-right:1px solid #dde1d7}main{flex:1;padding:24px clamp(20px,5vw,88px)}header,footer{display:flex;align-items:center;gap:8px}header b{font: bold 26px Georgia;letter-spacing:-1px;margin-right:auto}button,select,input,textarea{font:inherit;color:inherit;border:0;border-radius:10px;background:transparent;padding:10px;min-width:0}button,select{cursor:pointer;background:#ffffffa8}button:hover,select:hover{background:#dce7dc}#add{background:#185744;color:white;padding:13px;font-weight:600}#q{background:white;width:100%}nav{overflow:auto;flex:1}nav button{display:block;width:100%;text-align:left;background:none;padding:15px;margin-bottom:4px}nav button.active{background:#d5e5d9}nav *{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}small,footer,nav span{display:block;color:#607267;font-size:13px}nav span{margin-top:6px}#title{font:bold clamp(28px,4vw,47px) Georgia;letter-spacing:-1px;margin-top:5vh}textarea{resize:none;flex:1;font:18px/1.7 system-ui}main header{border-bottom:1px solid #ddd;padding-bottom:12px}#folder,#filter{flex:1;width:100%}#back,[hidden]{display:none}dialog{border:none;border-radius:18px;max-width:min(420px,94%);color:inherit}dialog button{background:#edf1eb;margin:4px}dialog::backdrop{background:#10241d66}#empty{margin:auto;text-align:center}#empty button{background:#d5e5d9}input:focus,textarea:focus{outline:none}input:focus-visible:not(#title){box-shadow:0 0 0 2px #87aa97}
+@media(max-width:700px){aside{width:100%;padding:18px}main{display:none;padding:14px}.editing aside{display:none}.editing main{display:flex}#back{display:block}input,select{font-size:16px}#title{margin-top:10px}main header{gap:3px}main header button{padding:10px 7px}}
+</style>
+<aside><header><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#185744"/><path stroke="#e4edbc" stroke-width="3" stroke-linecap="round" d="M8 10h16M8 16h13M8 22h8"/></svg><b>ThreeNote</b><button id="options" aria-label="Настройки">•••</button></header>
+<button id="add">＋ Новая заметка</button><input id="q" type="search" placeholder="Поиск по заметкам"><select id="filter" aria-label="Раздел"></select><nav></nav><small id="state"></small></aside>
+<main><header><button id="back">‹ Все</button><button id="folder"></button><button id="star" aria-label="Избранное"></button><button id="trash"></button></header>
+<input id="title" placeholder="Без названия"><textarea id="body" placeholder="Начните писать…"></textarea><footer id="info"></footer></main>
+<section id="empty" hidden><h2>С чего начнём?</h2><button id="start">Создать заметку</button></section>
+<dialog><header><b>Настройки</b><button id="close">✕</button></header><p id="account"></p><button id="login">Войти через Google</button><button id="sync">Синхронизировать</button><hr><button id="export">Скачать копию JSON</button><button id="import">Импорт копии</button><input type="file" hidden id="file" accept=".json"><p>При импорте создаются отдельные копии. Для переноса локальных записей в аккаунт экспортируйте их перед входом.</p></dialog>
+<script>
+const URL_DB='', KEY='' // Supabase URL and publishable key
+const $=s=>document.querySelector(s), id=()=>crypto.randomUUID(), sessionKey='tn-session:'+URL_DB+location.pathname
+let session=JSON.parse(localStorage.getItem(sessionKey)), notes=[], current, filter='',busy=false,timer,db,failed=false
+const state=t=>$('#state').textContent=t
+const nameOf=n=>n.title.trim()||'Без названия'
+function list(){
+ const f=$('#filter'),q=$('#q').value.trim().toLowerCase()
+ f.replaceChildren(new Option('Все заметки',''),new Option('★ Избранное','*'),new Option('Корзина','!'))
+ for(const x of new Set(notes.filter(n=>!n.deleted&&n.folder).map(n=>n.folder)))f.add(new Option('▱  '+x,'/'+x))
+ f.value=filter;if(f.selectedIndex<0){filter='';f.value=''}
+ const nav=$('nav');nav.replaceChildren()
+ for(const n of [...notes].sort((a,b)=>b.time-a.time)){
+ if(!!n.deleted!==(filter==='!')||filter==='*'&&!n.star||filter.startsWith('/')&&filter.slice(1)!==n.folder||!(n.title+' '+n.body+' '+n.folder).toLowerCase().includes(q))continue
+ const b=document.createElement('button'),s=document.createElement('span')
+ b.textContent=(n.star?'★  ':'')+nameOf(n);s.textContent=new Date(n.time).toLocaleDateString('ru',{day:'numeric',month:'short'})+'   ·   '+(n.body.trim()||'Пустая заметка')
+ b.append(s);b.onclick=()=>openNote(n,true);b.classList.toggle('active',n===current);nav.append(b)}
+ if(!nav.children.length)nav.textContent=q?'Ничего не найдено':'Здесь пока пусто'
+}
+function meta(){
+ let n=current
+ $('#star').textContent=n.star?'★':'☆';$('#folder').textContent='▱ '+(n.folder||'Папка');$('#trash').textContent=n.deleted?'Вернуть':'В корзину'
+ $('#info').textContent=new Date(n.time).toLocaleString('ru')+'  ·  Знаков '+n.body.length+(n.dirty&&session?'  ·  Ожидает отправки':'')
+}
+function openNote(n,mobile=false){
+ current=n;$('#empty').hidden=!!n;$('main').hidden=!n;document.body.classList.toggle('editing',!!n&&mobile)
+ if(n){for(let k of ['body','title']){$('#'+k).value=n[k];$('#'+k).readOnly=!!n.deleted}$('#folder').disabled=$('#star').disabled=!!n.deleted;meta()}list()
+}
+function persist(n){
+ const tx=db.transaction('notes','readwrite');tx.objectStore('notes').put(n)
+ tx.onabort=()=>{failed=true;alert('Ошибка сохранения. Скачайте копию JSON до закрытия страницы.');state('Ошибка записи')}
+}
+function change(){
+ Object.assign(current,{title:$('#title').value,body:$('#body').value,time:Date.now(),dirty:true,stamp:id()})
+ persist(current);list();meta();clearTimeout(timer);timer=setTimeout(sync,1300)
+}
+$('#body').oninput=$('#title').oninput=change
+$('#add').onclick=$('#start').onclick=()=>{
+ const n={id:id(),title:'',body:'',folder:filter.startsWith('/')?filter.slice(1):'',star:filter==='*',time:Date.now()}
+ notes.push(n);$('#q').value='';if(filter==='!')filter='';openNote(n,true);change();$('#title').focus()
+}
+$('#back').onclick=()=>document.body.classList.remove('editing')
+$('#filter').onchange=e=>{filter=e.target.value;list()}
+$('#q').oninput=list
+$('#star').onclick=()=>{current.star=!current.star;change()}
+$('#folder').onclick=()=>{let x=prompt('Название папки. Очистите поле, чтобы убрать из папки.',current.folder);if(x!==null){current.folder=x.trim();filter='';change()}}
+$('#trash').onclick=()=>{current.deleted=!current.deleted;change();openNote(notes.find(n=>!!n.deleted===(filter==='!')))}
+$('#options').onclick=()=>$('dialog').showModal()
+$('#close').onclick=()=>$('dialog').close()
+$('#export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(notes)],{type:'application/json'}));a.download='ThreeNote.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+$('#import').onclick=()=>$('#file').click()
+$('#file').onchange=async e=>{
+ try{let data=JSON.parse(await e.target.files[0].text())
+ if(!Array.isArray(data)||!data.every(n=>['title','body','folder'].every(k=>typeof n[k]==='string')))throw Error()
+ for(let n of data){let copy={title:n.title,body:n.body,folder:n.folder,star:!!n.star,deleted:!!n.deleted,time:Date.now(),id:id(),dirty:true,stamp:id()};notes.push(copy);persist(copy)}
+ filter='';$('#q').value='';openNote(notes.find(n=>!n.deleted));$('dialog').close();sync()
+ }catch{alert('Неверный формат копии')}e.target.value=''
+}
+async function api(path,method='GET',data){
+ const headers={apikey:KEY,'Content-Type':'application/json',Prefer:'return=representation'}
+ if(path.startsWith('/rest'))headers.Authorization='Bearer '+session.access_token
+ const r=await fetch(URL_DB+path,{method,headers,body:JSON.stringify(data),signal:AbortSignal.timeout(15000)})
+ if(!r.ok)throw Error(r.status)
+ return r.json()
+}
+async function token(kind,data){
+ const result=await api('/auth/v1/token?grant_type='+kind,'POST',data)
+ if(session&&session.user.id!==result.user.id)throw Error()
+ session=result;session.until=Date.now()+result.expires_in*1000;localStorage.setItem(sessionKey,JSON.stringify(session))
+}
+$('#login').onclick=async()=>{
+ if(session){if(notes.some(n=>n.dirty)&&!confirm('Не все записи отправлены. Они останутся в этом браузере до следующего входа. Выйти?'))return
+ localStorage.removeItem(sessionKey);location.reload();return}
+ if(!URL_DB||!KEY)return alert('Облако ещё не подключено. Настройте Supabase по README.')
+ const verifier=id()+id();sessionStorage.tnVerifier=verifier
+ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))
+ const challenge=btoa(String.fromCharCode(...new Uint8Array(hash))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
+ location.href=URL_DB+'/auth/v1/authorize?'+new URLSearchParams({provider:'google',redirect_to:location.origin+location.pathname,code_challenge:challenge,code_challenge_method:'s256'})
+}
+const table='/rest/v1/tn_notes'
+async function sync(){
+ if(!session||!db||busy||failed)return
+ busy=true;state('Синхронизация…')
+ try{
+ if(session.until<Date.now()+60000)await token('refresh_token',{refresh_token:session.refresh_token})
+ const remote=new Map()
+ for(let offset=0;;){
+ let rows=await api(table+'?order=id&limit=200&offset='+offset)
+ if(!rows.length)break
+ for(let r of rows)remote.set(r.id,r);offset+=rows.length
+ }
+ for(let r of remote.values()){
+ const local=notes.find(n=>n.id===r.id)
+ if(local?.rev===r.rev)continue
+ if(local?.stamp===r.rev){local.rev=r.rev;local.dirty=false;persist(local);continue}
+ const n={...r.payload,id:r.id,rev:r.rev,stamp:r.rev,dirty:false}
+ if(local){
+ if(local.dirty){
+ const copy={...local,id:id(),rev:null,title:nameOf(local)+' (конфликт)',stamp:id(),deleted:false}
+ notes.push(copy);persist(copy);if(local===current)current=copy
+ }
+ notes[notes.indexOf(local)]=n
+ if(local===current)openNote(n,document.body.classList.contains('editing'))
+ }else notes.push(n)
+ persist(n)
+ }
+ for(let n of notes.filter(n=>n.dirty)){
+ const {title,body,folder,star,deleted,time,stamp,rev}=n
+ const row={rev:stamp,payload:{title,body,folder,star,deleted,time}}
+ const res=rev?await api(table+'?id=eq.'+n.id+'&rev=eq.'+rev,'PATCH',row):await api(table,'POST',{...row,id:n.id,owner:session.user.id})
+ if(!res.length)throw Error()
+ n.rev=stamp;n.dirty=n.stamp!==stamp;persist(n)
+ }
+ state(notes.some(n=>n.dirty)?'Есть локальные изменения':'Синхронизировано')
+ }catch{state(navigator.onLine?'Ошибка синхронизации · повтор автоматически':'Офлайн · изменения на устройстве')}
+ finally{busy=false;list();if(current)meta();else openNote(notes.find(n=>!n.deleted))}
+}
+$('#sync').onclick=()=>{$('dialog').close();sync()}
+async function init(){
+ const code=new URLSearchParams(location.search).get('code')
+ if(code&&sessionStorage.tnVerifier&&URL_DB){
+ history.replaceState(null,'',location.pathname)
+ try{await token('pkce',{auth_code:code,code_verifier:sessionStorage.tnVerifier});sessionStorage.removeItem('tnVerifier')}catch{alert('Ошибка входа. Повторите авторизацию.')}
+ }
+ $('#account').textContent=session?.user.email||'Локальный блокнот на этом устройстве'
+ $('#login').textContent=session?'Выйти на устройстве':'Войти через Google'
+ $('#sync').hidden=!session
+ const req=indexedDB.open('ThreeNote:'+location.pathname+':'+(session?.user.id||'guest'),1)
+ req.onupgradeneeded=()=>req.result.createObjectStore('notes',{keyPath:'id'})
+ req.onerror=()=>alert('Нет доступа к IndexedDB')
+ req.onsuccess=()=>{
+ db=req.result
+ const read=db.transaction('notes').objectStore('notes').getAll()
+ read.onsuccess=()=>{
+ notes=read.result.sort((a,b)=>b.time-a.time)
+ openNote(notes.find(n=>!n.deleted));state('Только на этом устройстве')
+ document.body.inert=false
+ sync();setInterval(()=>{if(!document.hidden)sync()},20000);window.ononline=sync
+ }}
+}
+document.body.inert=true
+init()
+if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js')
+</script></html>
