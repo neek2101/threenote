@@ -16,7 +16,20 @@ dialog{padding:16px;color:var(--ink);width:min(440px,94%);max-height:87dvh;overf
 #lcd{background:linear-gradient(#111404,#23280e);flex:1;min-width:0;border:2px inset #84845e;padding:5px 10px;font:16px Consolas,monospace;color:#c5ed5e}#track{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#seek{width:100%;accent-color:#b4cf59;display:block;padding:0;margin:3px 0 0;height:12px}#art{width:54px;height:54px;object-fit:cover;border:2px inset #909764;image-rendering:pixelated}nav{display:none}#playlist button{max-width:100%;overflow-wrap:anywhere}#nothing{text-align:center;padding:40px 10px;color:var(--sub)}#nothing h2{color:var(--ink)}.compact .copy{max-height:5em;overflow:hidden}.compact .photo{display:none}
 @media(max-width:940px){.sub{display:none}aside{width:218px}header button{padding:8px}.grid{grid-template-columns:1fr}}
 @media(max-width:730px){header{padding:9px 11px;padding-top:max(9px,env(safe-area-inset-top))}#logo{width:40px}.brand{font-size:25px}header .wide,.wide,#art,#stop,#bars,#tools .layout{display:none}#crumb{padding:5px 10px;font-size:11px;gap:5px}#state{max-width:62%;font-size:11px}aside{width:100%;display:none}body.folders aside{display:block}body.folders main{display:none}main{padding:8px}#tools{margin-bottom:8px}button,select{min-height:36px;padding:6px 9px}input,textarea{font-size:16px}.inner{padding:10px}.inner h2{font-size:20px}.bar{padding:8px}.bar small{font-size:12px}.photo{max-height:55vh;object-fit:contain}.copy{font-size:16px}#player{gap:4px;padding:5px}#player button{min-width:32px;padding:4px;font-size:16px}#lcd{font-size:12px;padding:5px}nav{display:flex;padding-bottom:env(safe-area-inset-bottom);background:var(--bar);gap:0}nav button{flex:1;background:none;color:#fffbe2;border:0;border-radius:0;font-size:11px;font-weight:normal;padding:5px 0}nav b{display:block;font:22px Arial;margin-bottom:2px}#info{font-size:11px}.editing #feed,.editing #tools,.editing #player,.editing #nothing,.editing #q{display:none}.editing #edit{margin:0}#body{min-height:34dvh}#fmt{flex-wrap:wrap}.editing header{display:none}}
-#playlist .row button:first-child{min-width:0;flex:1;text-align:left}#playlist small{font-size:11px}#musicStatus{overflow-wrap:anywhere}#songs button{margin:4px}#songs input{max-width:100%}</style>
+#playlist .row button:first-child{min-width:0;flex:1;text-align:left}#playlist small{font-size:11px}#musicStatus{overflow-wrap:anywhere}#songs button{margin:4px}#songs input{max-width:100%}
+.file-picker{padding:9px 16px;border-top:1px solid var(--rule);flex-wrap:wrap}
+.file-picker small,#attachments small,.file-row small{color:var(--sub)}
+.file-row{padding:4px 0}
+.file-name{max-width:100%;min-width:0;overflow-wrap:anywhere;text-align:left}
+.file-row small{flex-shrink:0}
+#attachments{padding:0 16px 6px}
+#dropNotice{position:fixed;inset:10px;display:grid;place-items:center;pointer-events:none;z-index:3;border:3px dashed #838b51;background:#2227119e}
+#dropNotice span{background:var(--panel);color:var(--ink);border:2px solid var(--rule);padding:16px;margin:12px;text-align:center;max-width:400px}
+body.file-drag #songs[open]{outline:3px dashed #aeb772;outline-offset:3px}
+#attachmentStatus{position:fixed;bottom:115px;right:14px;max-width:min(420px,calc(100% - 28px));z-index:4;padding:11px 15px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);overflow-wrap:anywhere;box-shadow:0 3px 14px #0005}
+@media(pointer:coarse){.drag-hint{display:none}}
+@media(max-width:730px){.file-picker{padding:9px 10px}#attachments{padding:0 10px 6px}}
+</style>
 <div id="shell"><header><img id="logo" alt=""><span class="brand">Threenote</span><span class="sub">//　личный дневник</span><div class="push buttons"><button class="wide" id="home">▤　Дневник</button><button class="wide" id="brief"><i class="folder"></i> Заметки</button><button class="wide" id="search">⌕　Поиск</button><button id="options" aria-label="Настройки">⚙</button></div></header>
 <div id="crumb"><span id="path">Дневник</span><span id="state"></span></div>
 <div id="workspace"><aside><button id="add">＋ Новая запись</button><div class="box"><div class="bar">⊟　Мои папки</div><div id="tree"></div></div>
@@ -25,10 +38,10 @@ dialog{padding:16px;color:var(--ink);width:min(440px,94%);max-height:87dvh;overf
 <input type="search" hidden id="q" placeholder="Поиск по тексту и тегам">
 <div id="nothing" hidden><h2>Пока нет записей</h2><button id="start" class="primary">＋ Новая запись</button></div>
 <div id="feed"></div><section id="edit" class="box" hidden><div class="bar"><button id="back" class="flat" style="color:inherit">‹ Дневник</button><button id="folder" class="flat" style="color:inherit"></button><button class="push" id="star">☆</button><button id="trash">В корзину</button></div>
-<input id="title" placeholder="Название записи"><div id="fmt" class="row"><button class="flat" data-t="b"><b>B</b></button><button class="flat" data-t="i"><i>I</i></button><button class="flat" data-t="u"><u>U</u></button><button class="flat" id="link">🔗</button><button class="flat" id="photo">▧ Фото</button><button class="flat" id="attach">♫ Трек</button></div><input type="file" id="image" accept="image/*" hidden><img id="pic" hidden alt=""><button id="removePic" hidden>Убрать фото</button><textarea id="body" placeholder="Начни писать…"></textarea><input id="tags" placeholder="#теги через пробел"><div class="row inner"><small id="info"></small><button class="primary push" id="save">▣ Сохранить</button></div></section></main></div>
+<input id="title" placeholder="Название записи"><div id="fmt" class="row"><button class="flat" data-t="b"><b>B</b></button><button class="flat" data-t="i"><i>I</i></button><button class="flat" data-t="u"><u>U</u></button><button class="flat" id="link">🔗</button><button class="flat" id="photo">▧ Фото</button><button class="flat" id="attach">♫ Трек</button></div><input type="file" id="image" accept="image/*" hidden><img id="pic" hidden alt=""><button id="removePic" hidden>Убрать фото</button><textarea id="body" placeholder="Начни писать…"></textarea><div id="filePicker" class="row file-picker"><button id="attachmentsPicker" type="button">＋ Файлы</button><small class="drag-hint">Перетащи файлы сюда или прямо в ленту</small><input type="file" id="attachmentsInput" multiple hidden></div><div id="attachments" hidden></div><input id="tags" placeholder="#теги через пробел"><div class="row inner"><small id="info"></small><button class="primary push" id="save">▣ Сохранить</button></div></section></main></div>
 <div id="player"><img id="art" alt=""><div id="lcd"><div class="row"><span id="track">＋ Добавить музыку</span><canvas id="bars" width="70" height="18"></canvas><span id="time">00:00</span></div><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Перемотка"></div><button id="prev" title="Назад">◀◀</button><button id="play" title="Воспроизведение">▶</button><button id="next" title="Вперёд">▶▶</button><button id="stop" title="Стоп">■</button><button id="music" title="Плейлист">☰</button></div>
 <nav><button data-go="home"><b>⌂</b>Главная</button><button id="dirs"><b>▰</b>Папки</button><button data-go="add"><b>＋</b>Запись</button><button data-go="search"><b>⌕</b>Поиск</button><button data-go="options"><b>♙</b>Профиль</button></nav></div>
-<dialog id="viewer" style="width:auto;padding:3px" onclick="this.close()"><img id="editorPic"></dialog><dialog id="songs"><div class="bar">Плейлист<button class="push" onclick="this.closest('dialog').close()">✕</button></div><p>До 32 МБ на трек. После входа музыка копируется в личное облако и на другие устройства. Загрузка использует интернет-трафик.</p><input type="file" id="audiofiles" accept="audio/*" multiple><p id="musicStatus" role="status">Открываю плейлист…</p><button id="musicSync">Синхронизировать</button><button id="copyMusic" hidden>Из локального плеера</button><div id="playlist"></div></dialog><dialog id="settings"><header><b>Настройки</b><button id="close">✕</button></header><button id="theme"></button><label>Ник<input id="nick" maxlength="24"></label><p id="account"></p><form id="mail"><input id="email" placeholder="Электронная почта" type="email" required autocomplete="email"><button>Получить ссылку для входа</button><p>Откройте ссылку из письма в том же браузере на этом устройстве.</p><p id="msg" role="status"></p></form><button id="login">Войти через Google</button><button id="sync">Синхронизировать</button><hr><button id="export">Скачать копию JSON</button><button id="import">Импорт JSON / Windows</button><input type="file" hidden id="file" accept=".json"><p>Импорт добавляет копии без перезаписи. Музыка синхронизируется отдельно и не входит в JSON.</p><button id="guest" hidden>Скопировать локальные записи в аккаунт</button><p></p></dialog>
+<div id="dropNotice" hidden aria-hidden="true"><span><strong>Перетащи файлы в Threenote</strong><br>Аудио попадёт в плеер, остальные файлы — в запись.</span></div><p id="attachmentStatus" role="status" hidden></p><dialog id="viewer" style="width:auto;padding:3px" onclick="this.close()"><img id="editorPic"></dialog><dialog id="songs"><div class="bar">Плейлист<button class="push" onclick="this.closest('dialog').close()">✕</button></div><p>До 32 МБ на трек. После входа музыка копируется в личное облако и на другие устройства. Загрузка использует интернет-трафик.</p><input type="file" id="audiofiles" accept="audio/*" multiple><p id="musicStatus" role="status">Открываю плейлист…</p><button id="musicSync">Синхронизировать</button><button id="copyMusic" hidden>Из локального плеера</button><div id="playlist"></div></dialog><dialog id="settings"><header><b>Настройки</b><button id="close">✕</button></header><button id="theme"></button><label>Ник<input id="nick" maxlength="24"></label><p id="account"></p><form id="mail"><input id="email" placeholder="Электронная почта" type="email" required autocomplete="email"><button>Получить ссылку для входа</button><p>Откройте ссылку из письма в том же браузере на этом устройстве.</p><p id="msg" role="status"></p></form><button id="login">Войти через Google</button><button id="sync">Синхронизировать</button><hr><button id="export">Скачать копию JSON</button><button id="import">Импорт JSON / Windows</button><input type="file" hidden id="file" accept=".json"><p>Импорт добавляет копии без перезаписи. Музыка синхронизируется отдельно и не входит в JSON.</p><button id="guest" hidden>Скопировать локальные записи в аккаунт</button><p></p></dialog>
 <script>
 const URL_DB='https://criekvpbhzymscapiewi.supabase.co', KEY='sb_publishable_ZvnoI4RDmZ2dw8Ws_hP5Cg_jdmg-EdX' // Supabase URL and publishable key
 const $=s=>document.querySelector(s), id=()=>crypto.randomUUID(), sessionKey='tn-session:'+URL_DB+location.pathname
@@ -90,6 +103,7 @@ function list(){
  let x=el('div','','inner'),edit=()=>openNote(n,true),title=el('h2',nameOf(n));title.onclick=edit;title.style.cursor='pointer';x.append(title)
  if(/^data:image\/(jpeg|png|webp);base64,/.test(n.photo)){let p=el('img','','photo');p.src=n.photo;p.loading='lazy';p.onclick=()=>{$('#editorPic').src=n.photo;$('#viewer').showModal()};x.append(p)}
  let copy=el('div','','copy');format(n.body.slice(0,800),copy);if(n.body.length>800)copy.append(btn('Читать дальше',edit));x.append(copy)
+ let files=el('div');renderAttachments(n,files);x.append(files)
  let actions=el('div','','row wrap')
  for(let tag of (n.tags||'').split(/\s+/).filter(Boolean))actions.append(btn(tag,()=>{$('#q').hidden=false;$('#q').value=tag;list()},'tag'))
  if(n.song)actions.append(btn('♫ '+n.song,()=>byName(n.song),'tag'))
@@ -103,6 +117,7 @@ function list(){
 }
 function meta(){
  let n=current
+ $('#filePicker').hidden=!!n.deleted;renderAttachments(n,$('#attachments'),!n.deleted)
  $('#star').textContent=n.star?'★':'☆';$('#folder').textContent='▱ '+(n.folder||'Папка');$('#trash').textContent=n.deleted?'Вернуть':'В корзину'
  $('#info').textContent='Знаков '+n.body.length+(n.dirty&&session?' · Ожидает отправки':'')
  $('#pic').hidden=$('#removePic').hidden=!n.photo;$('#pic').src=n.photo||avatar;$('#attach').textContent=n.song?'♫ Отвязать':'♫ Трек'
@@ -179,13 +194,15 @@ async function initMusic(){
  }catch{report('Ошибка открытия фонотеки')}
 }
 async function ingest(files){
- if(!musicDB)return
+ if(!musicDB)return 0
+ let count=0
  for(let f of files){
- if(!f.size||f.size>maxBytes||(!f.type.startsWith('audio/')&&!/\.(mp3|wav|m4a|ogg|aac|flac)$/i.test(f.name))){alert('Нужен аудиофайл до 32 МБ: '+f.name);continue}
+ if(!f.size||f.size>maxBytes||!isAudio(f)){alert('Нужен аудиофайл до 32 МБ: '+f.name);continue}
  if(tracks.some(t=>t.name===f.name)){alert('Такое имя уже есть: '+f.name+'. Переименуй файл для добавления второй версии.');continue}
- try{await fileOp('add',f);f.readded=true;pushTrack(f)}catch{report('Не удалось записать файл. Проверь свободное место.')}
+ try{await fileOp('add',f);f.readded=true;pushTrack(f);count++}catch{report('Не удалось записать файл. Проверь свободное место.')}
  }
- if(session)sync()
+ if(session&&count)sync()
+ return count
 }
 $('#audiofiles').onchange=async e=>{let files=Array.from(e.target.files);e.target.value='';await ingest(files)}
 $('#copyMusic').onclick=async()=>{
@@ -294,6 +311,196 @@ async function musicSync(){
  finally{musicBusy=false;updateTracks();if(musicAgain){musicAgain=false;setTimeout(musicSync,800)}}
 }
 $('#musicSync').onclick=()=>session?sync():report('Сначала войди через настройки')
+const attachmentLimit = 2 * 1024 * 1024;
+const maximumEncodedLength = Math.ceil(attachmentLimit / 3) * 4;
+const attachmentStatus = $('#attachmentStatus');
+let statusTimer;
+
+function showAttachmentStatus(message) {
+  attachmentStatus.textContent = message;
+  attachmentStatus.hidden = false;
+  clearTimeout(statusTimer);
+  statusTimer = setTimeout(() => { attachmentStatus.hidden = true; }, 7500);
+}
+
+function decodeAttachment(file) {
+  return Uint8Array.from(atob(file.data), character => character.charCodeAt(0));
+}
+
+function saveAttachment(file) {
+  const blob = new Blob([decodeAttachment(file)], { type: 'application/octet-stream' });
+  const url = URL.createObjectURL(blob);
+  const link = el('a');
+  link.href = url;
+  link.download = file.name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+function displaySize(size) {
+  return size < 1024 ? size + ' Б' : (size / 1024).toFixed(1) + ' КБ';
+}
+
+function renderAttachments(note, container, editable = false) {
+  container.replaceChildren();
+  for (const file of note.attachments || []) {
+    const row = el('div', null, 'row file-row');
+    const download = btn(file.name, () => saveAttachment(file), 'file-name');
+    download.title = 'Скачать ' + file.name;
+    row.append(download, el('small', displaySize(file.size)));
+    if (editable) {
+      const remove = btn('✕', () => {
+        if (!confirm('Удалить вложение «' + file.name + '»?')) return;
+        note.attachments = note.attachments.filter(attachment => attachment.id !== file.id);
+        touch(note);
+        meta();
+        list();
+      });
+      remove.setAttribute('aria-label', 'Удалить вложение ' + file.name);
+      row.append(remove);
+    }
+    container.append(row);
+  }
+  container.hidden = !container.children.length;
+}
+
+function isAudio(file) {
+  return file.type.startsWith('audio/') || /\.(mp3|wav|m4a|ogg|aac|flac)$/i.test(file.name);
+}
+
+async function attachFiles(files, target, folder) {
+  const added = [];
+  const rejected = [];
+  let remaining = attachmentLimit - (target?.attachments || []).reduce((total, file) => total + file.size, 0);
+  for (const file of files) {
+    if (file.size > remaining) {
+      rejected.push(file.name);
+      continue;
+    }
+    try {
+      added.push({ id: id(), name: file.name, size: file.size, data: await encode(file) });
+      remaining -= file.size;
+    } catch {
+      rejected.push(file.name);
+    }
+  }
+
+  if (added.length) {
+    let note = target && notes.find(item => item.id === target.id);
+    if (target && (!note || note.deleted || note.purged)) {
+      showAttachmentStatus('Запись уже удалена. Перетащи файлы в новую запись.');
+      return;
+    }
+    if (!note) {
+      note = { id: id(), title: added[0].name, body: '', folder, star: false, time: Date.now() };
+      notes.push(note);
+    }
+    const attachments = note.attachments || [];
+    if ([...attachments, ...added].reduce((total, file) => total + file.size, 0) > attachmentLimit) {
+      showAttachmentStatus('Во вложениях уже занято больше места. Лимит на запись — 2 МБ.');
+      return;
+    }
+    note.attachments = [...attachments, ...added];
+    touch(note);
+    if (current === note) {
+      meta();
+      list();
+    } else if (!target && (!current || current.deleted)) {
+      document.body.classList.remove('folders');
+      if (filter === '!') filter = '';
+      day = '';
+      openNote(note, true);
+    } else {
+      list();
+    }
+  }
+  const message = [];
+  if (added.length) message.push('Добавлено файлов: ' + added.length + '.');
+  if (rejected.length) message.push('Не удалось добавить: ' + rejected.join(', ') + '. Лимит — 2 МБ на запись.');
+  if (message.length) showAttachmentStatus(message.join(' '));
+}
+
+async function receiveFiles(files, { playlistOnly = false } = {}) {
+  if (!files.length) {
+    showAttachmentStatus('Перетащи отдельные файлы.');
+    return;
+  }
+  const audioFiles = files.filter(isAudio);
+  const otherFiles = files.filter(file => !isAudio(file));
+  if (playlistOnly && otherFiles.length) report('В плейлист можно добавлять только аудио.');
+  if (!playlistOnly && otherFiles.length) {
+    const target = current?.deleted ? null : current;
+    const folder = filter.startsWith('/') ? filter.slice(1) : '';
+    await attachFiles(otherFiles, target, folder);
+  }
+  if (audioFiles.length) {
+    if (!musicDB) {
+      showAttachmentStatus('Плеер ещё загружается. Попробуй снова.');
+      return;
+    }
+    const count = await ingest(audioFiles);
+    if (count && !playlistOnly && !otherFiles.length) showAttachmentStatus('Добавлено в плейлист: ' + count + '.');
+  }
+}
+
+function isFileDrag(event) {
+  return Array.from(event.dataTransfer?.types || []).includes('Files');
+}
+
+function clearFileDrag() {
+  document.body.classList.remove('file-drag');
+  $('#dropNotice').hidden = true;
+}
+
+document.addEventListener('dragover', event => {
+  if (!isFileDrag(event)) return;
+  event.preventDefault();
+  const activeDialog = document.querySelector('dialog[open]');
+  const allowed = db && (!activeDialog || activeDialog.id === 'songs');
+  event.dataTransfer.dropEffect = allowed ? 'copy' : 'none';
+  if (!allowed) return;
+  document.body.classList.add('file-drag');
+  $('#dropNotice').hidden = !!activeDialog;
+});
+
+document.addEventListener('dragleave', event => {
+  if (!event.relatedTarget) clearFileDrag();
+});
+
+window.addEventListener('blur', clearFileDrag);
+
+document.addEventListener('drop', async event => {
+  if (!isFileDrag(event)) return;
+  event.preventDefault();
+  clearFileDrag();
+  const activeDialog = document.querySelector('dialog[open]');
+  if (!db || (activeDialog && activeDialog.id !== 'songs')) return;
+  await receiveFiles(Array.from(event.dataTransfer.files), { playlistOnly: activeDialog?.id === 'songs' });
+});
+
+$('#attachmentsPicker').onclick = () => $('#attachmentsInput').click();
+$('#attachmentsInput').onchange = async event => {
+  const files = Array.from(event.target.files);
+  event.target.value = '';
+  await receiveFiles(files);
+};
+
+function importedAttachments(value) {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) throw Error('attachments');
+  let total = 0;
+  return value.map(file => {
+    if (!file || typeof file.name !== 'string' || typeof file.data !== 'string' ||
+        file.data.length > maximumEncodedLength || !Number.isSafeInteger(file.size) || file.size < 0 ||
+        typeof file.id !== 'string') throw Error('attachment');
+    total += file.size;
+    if (total > attachmentLimit || decodeAttachment(file).length !== file.size) throw Error('attachment size');
+    return { id: file.id, name: file.name, size: file.size, data: file.data };
+  });
+}
+
 function select(i){
  audio.pause();if(srcURL)URL.revokeObjectURL(srcURL);track=i;$('#seek').value=0;$('#time').textContent='00:00'
  $('#track').textContent=i<0?'＋ Добавить музыку':tracks[i].name
@@ -353,8 +560,9 @@ async function merge(data){
  if(data.Notes&&Array.isArray(data.Notes))data=data.Notes.map(n=>{let folder=n.Folder||'',p=folder,seen=new Set([p]);while(data.Parents?.[p]&&!seen.has(data.Parents[p])&&data.Parents[p]!=='Все проекты'){p=data.Parents[p];seen.add(p);folder=p+'/'+folder}
  return {title:n.Path?n.Path.split(/[\\/]/).at(-1):n.Body.split('\n')[0].replace(/^#+/,'').trim().slice(0,75),body:n.Body,folder,star:n.Pin,time:Date.parse(n.Changed||n.Created)||Date.now()}})
  if(!Array.isArray(data)||!data.every(n=>['title','body','folder'].every(k=>typeof n[k]==='string')))throw Error()
- let sig=n=>JSON.stringify([n.title,n.body,n.folder,n.tags||'',n.photo||'',n.song||'',!!n.deleted,!!n.star]),seen=new Set(notes.map(sig))
- let copies=data.filter(n=>!n.purged&&!seen.has(sig(n))).map(n=>({title:n.title,body:n.body,folder:n.folder,tags:String(n.tags||''),photo:/^data:image\/(jpeg|webp|png);base64,/.test(n.photo)?n.photo:'',song:String(n.song||''),star:!!n.star,deleted:!!n.deleted,time:Number(n.time)||Date.now(),id:id(),dirty:true,stamp:id()}))
+ data=data.map(n=>({...n,attachments:importedAttachments(n.attachments)}))
+ let sig=n=>JSON.stringify([n.title,n.body,n.folder,n.tags||'',n.photo||'',n.song||'',!!n.deleted,!!n.star,(n.attachments||[]).map(f=>[f.name,f.data])]),seen=new Set(notes.map(sig))
+ let copies=data.filter(n=>!n.purged&&!seen.has(sig(n))).map(n=>({title:n.title,body:n.body,folder:n.folder,tags:String(n.tags||''),photo:/^data:image\/(jpeg|webp|png);base64,/.test(n.photo)?n.photo:'',song:String(n.song||''),attachments:n.attachments,star:!!n.star,deleted:!!n.deleted,time:Number(n.time)||Date.now(),id:id(),dirty:true,stamp:id()}))
  if(!copies.length)return alert('Все записи уже есть')
  if(!confirm('Добавить записей: '+copies.length+' • '+(session?session.user.email:'только на этом устройстве')+'?'))return
  await new Promise((ok,bad)=>{let tx=db.transaction('notes','readwrite');tx.oncomplete=ok;tx.onabort=bad;for(let n of copies)tx.objectStore('notes').add(n)})
@@ -456,7 +664,7 @@ async function sync(){
  }
  for(const n of notes.filter(n=>n.dirty)){
  const {title,body,folder,star,deleted,time,stamp,rev}=n
- const row={rev:stamp,payload:{title,body,folder,star,deleted,time,purged:!!n.purged,tags:n.tags||'',photo:n.photo||'',song:n.song||''}}
+ const row={rev:stamp,payload:{title,body,folder,star,deleted,time,purged:!!n.purged,tags:n.tags||'',photo:n.photo||'',song:n.song||'',attachments:n.attachments||[]}}
  const res=rev?await api(table+'?select=rev&id=eq.'+n.id+'&rev=eq.'+rev,'PATCH',row):await api(table+'?select=rev','POST',{...row,id:n.id,owner:session.user.id})
  if(res[0]?.rev!==stamp){cursor=0;throw Error('revision')}
  n.rev=stamp;n.dirty=n.stamp!==stamp;persist(n)
