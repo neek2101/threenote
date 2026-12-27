@@ -16,7 +16,7 @@ dialog{padding:16px;color:var(--ink);width:min(440px,94%);max-height:87dvh;overf
 #lcd{background:linear-gradient(#111404,#23280e);flex:1;min-width:0;border:2px inset #84845e;padding:5px 10px;font:16px Consolas,monospace;color:#c5ed5e}#track{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#seek{width:100%;accent-color:#b4cf59;display:block;padding:0;margin:3px 0 0;height:12px}#art{width:54px;height:54px;object-fit:cover;border:2px inset #909764;image-rendering:pixelated}nav{display:none}#playlist button{max-width:100%;overflow-wrap:anywhere}#nothing{text-align:center;padding:40px 10px;color:var(--sub)}#nothing h2{color:var(--ink)}.compact .copy{max-height:5em;overflow:hidden}.compact .photo{display:none}
 @media(max-width:940px){.sub{display:none}aside{width:218px}header button{padding:8px}.grid{grid-template-columns:1fr}}
 @media(max-width:730px){header{padding:9px 11px;padding-top:max(9px,env(safe-area-inset-top))}#logo{width:40px}.brand{font-size:25px}header .wide,.wide,#art,#stop,#bars,#tools .layout{display:none}#crumb{padding:5px 10px;font-size:11px;gap:5px}#state{max-width:62%;font-size:11px}aside{width:100%;display:none}body.folders aside{display:block}body.folders main{display:none}main{padding:8px}#tools{margin-bottom:8px}button,select{min-height:36px;padding:6px 9px}input,textarea{font-size:16px}.inner{padding:10px}.inner h2{font-size:20px}.bar{padding:8px}.bar small{font-size:12px}.photo{max-height:55vh;object-fit:contain}.copy{font-size:16px}#player{gap:4px;padding:5px}#player button{min-width:32px;padding:4px;font-size:16px}#lcd{font-size:12px;padding:5px}nav{display:flex;padding-bottom:env(safe-area-inset-bottom);background:var(--bar);gap:0}nav button{flex:1;background:none;color:#fffbe2;border:0;border-radius:0;font-size:11px;font-weight:normal;padding:5px 0}nav b{display:block;font:22px Arial;margin-bottom:2px}#info{font-size:11px}.editing #feed,.editing #tools,.editing #player,.editing #nothing,.editing #q{display:none}.editing #edit{margin:0}#body{min-height:34dvh}#fmt{flex-wrap:wrap}.editing header{display:none}}
-</style>
+#playlist .row button:first-child{min-width:0;flex:1;text-align:left}#playlist small{font-size:11px}#musicStatus{overflow-wrap:anywhere}#songs button{margin:4px}#songs input{max-width:100%}</style>
 <div id="shell"><header><img id="logo" alt=""><span class="brand">Threenote</span><span class="sub">//　личный дневник</span><div class="push buttons"><button class="wide" id="home">▤　Дневник</button><button class="wide" id="brief"><i class="folder"></i> Заметки</button><button class="wide" id="search">⌕　Поиск</button><button id="options" aria-label="Настройки">⚙</button></div></header>
 <div id="crumb"><span id="path">Дневник</span><span id="state"></span></div>
 <div id="workspace"><aside><button id="add">＋ Новая запись</button><div class="box"><div class="bar">⊟　Мои папки</div><div id="tree"></div></div>
@@ -28,7 +28,7 @@ dialog{padding:16px;color:var(--ink);width:min(440px,94%);max-height:87dvh;overf
 <input id="title" placeholder="Название записи"><div id="fmt" class="row"><button class="flat" data-t="b"><b>B</b></button><button class="flat" data-t="i"><i>I</i></button><button class="flat" data-t="u"><u>U</u></button><button class="flat" id="link">🔗</button><button class="flat" id="photo">▧ Фото</button><button class="flat" id="attach">♫ Трек</button></div><input type="file" id="image" accept="image/*" hidden><img id="pic" hidden alt=""><button id="removePic" hidden>Убрать фото</button><textarea id="body" placeholder="Начни писать…"></textarea><input id="tags" placeholder="#теги через пробел"><div class="row inner"><small id="info"></small><button class="primary push" id="save">▣ Сохранить</button></div></section></main></div>
 <div id="player"><img id="art" alt=""><div id="lcd"><div class="row"><span id="track">＋ Добавить музыку</span><canvas id="bars" width="70" height="18"></canvas><span id="time">00:00</span></div><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Перемотка"></div><button id="prev" title="Назад">◀◀</button><button id="play" title="Воспроизведение">▶</button><button id="next" title="Вперёд">▶▶</button><button id="stop" title="Стоп">■</button><button id="music" title="Плейлист">☰</button></div>
 <nav><button data-go="home"><b>⌂</b>Главная</button><button id="dirs"><b>▰</b>Папки</button><button data-go="add"><b>＋</b>Запись</button><button data-go="search"><b>⌕</b>Поиск</button><button data-go="options"><b>♙</b>Профиль</button></nav></div>
-<dialog id="viewer" style="width:auto;padding:3px" onclick="this.close()"><img id="editorPic"></dialog><dialog id="songs"><div class="bar">Плейлист<button class="push" onclick="this.closest('dialog').close()">✕</button></div><p>Файлы хранятся на этом устройстве. Для воспроизведения на другом добавь те же файлы.</p><input type="file" id="audiofiles" accept="audio/*" multiple><div id="playlist"></div></dialog><dialog id="settings"><header><b>Настройки</b><button id="close">✕</button></header><button id="theme"></button><label>Ник<input id="nick" maxlength="24"></label><p id="account"></p><form id="mail"><input id="email" placeholder="Электронная почта" type="email" required autocomplete="email"><button>Получить ссылку для входа</button><p>Откройте ссылку из письма в том же браузере на этом устройстве.</p><p id="msg" role="status"></p></form><button id="login">Войти через Google</button><button id="sync">Синхронизировать</button><hr><button id="export">Скачать копию JSON</button><button id="import">Импорт JSON / Windows</button><input type="file" hidden id="file" accept=".json"><p>Импорт добавляет копии без перезаписи. Музыка не входит в JSON.</p><button id="guest" hidden>Скопировать локальные записи в аккаунт</button><p></p></dialog>
+<dialog id="viewer" style="width:auto;padding:3px" onclick="this.close()"><img id="editorPic"></dialog><dialog id="songs"><div class="bar">Плейлист<button class="push" onclick="this.closest('dialog').close()">✕</button></div><p>До 32 МБ на трек. После входа музыка копируется в личное облако и на другие устройства. Загрузка использует интернет-трафик.</p><input type="file" id="audiofiles" accept="audio/*" multiple><p id="musicStatus" role="status">Открываю плейлист…</p><button id="musicSync">Синхронизировать</button><button id="copyMusic" hidden>Из локального плеера</button><div id="playlist"></div></dialog><dialog id="settings"><header><b>Настройки</b><button id="close">✕</button></header><button id="theme"></button><label>Ник<input id="nick" maxlength="24"></label><p id="account"></p><form id="mail"><input id="email" placeholder="Электронная почта" type="email" required autocomplete="email"><button>Получить ссылку для входа</button><p>Откройте ссылку из письма в том же браузере на этом устройстве.</p><p id="msg" role="status"></p></form><button id="login">Войти через Google</button><button id="sync">Синхронизировать</button><hr><button id="export">Скачать копию JSON</button><button id="import">Импорт JSON / Windows</button><input type="file" hidden id="file" accept=".json"><p>Импорт добавляет копии без перезаписи. Музыка синхронизируется отдельно и не входит в JSON.</p><button id="guest" hidden>Скопировать локальные записи в аккаунт</button><p></p></dialog>
 <script>
 const URL_DB='https://criekvpbhzymscapiewi.supabase.co', KEY='sb_publishable_ZvnoI4RDmZ2dw8Ws_hP5Cg_jdmg-EdX' // Supabase URL and publishable key
 const $=s=>document.querySelector(s), id=()=>crypto.randomUUID(), sessionKey='tn-session:'+URL_DB+location.pathname
@@ -84,7 +84,7 @@ function list(){
  const feed=$('#feed'),q=$('#q').value.trim().toLowerCase(),sort=$('#sort').selectedIndex
  feed.replaceChildren();feed.classList.toggle('compact',short)
  for(let n of [...notes].sort((a,b)=>sort===2?nameOf(a).localeCompare(nameOf(b)):sort?a.time-b.time:b.time-a.time)){
- if(n===current||!!n.deleted!==(filter==='!')||filter==='*'&&!n.star||filter.startsWith('/')&&!(n.folder===filter.slice(1)||n.folder.startsWith(filter.slice(1)+'/'))||day&&day!==calendar(n.time)||![n.title,n.body,n.folder,n.tags].join(' ').toLowerCase().includes(q))continue
+ if(n.purged||n===current||!!n.deleted!==(filter==='!')||filter==='*'&&!n.star||filter.startsWith('/')&&!(n.folder===filter.slice(1)||n.folder.startsWith(filter.slice(1)+'/'))||day&&day!==calendar(n.time)||![n.title,n.body,n.folder,n.tags].join(' ').toLowerCase().includes(q))continue
  let a=el('article'),h=el('div','','bar'),i=el('img',null,'avatar');i.src=avatar
  h.append(i,el('b',$('#nick').value||'Автор'),el('small',new Date(n.time).toLocaleString('ru',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})),el('small',n.folder,'push'))
  let x=el('div','','inner'),edit=()=>openNote(n,true),title=el('h2',nameOf(n));title.onclick=edit;title.style.cursor='pointer';x.append(title)
@@ -93,6 +93,8 @@ function list(){
  let actions=el('div','','row wrap')
  for(let tag of (n.tags||'').split(/\s+/).filter(Boolean))actions.append(btn(tag,()=>{$('#q').hidden=false;$('#q').value=tag;list()},'tag'))
  if(n.song)actions.append(btn('♫ '+n.song,()=>byName(n.song),'tag'))
+ actions.append(btn(n.deleted?'Восстановить':'Удалить',()=>trashNote(n),'tag'))
+ if(n.deleted)actions.append(btn('Удалить навсегда',()=>eraseNote(n),'tag'))
  actions.append(btn(n.deleted?'Открыть':'✎ Правка',edit,'push'))
  if(!n.deleted)actions.append(btn(n.star?'★':'☆',()=>{n.star=!n.star;touch(n);list()},'star'))
  x.append(actions);a.append(h,x);feed.append(a)
@@ -149,25 +151,149 @@ $('#removePic').onclick=()=>{current.photo='';change()}
 let tracks=[],track=-1,audio=new Audio(),musicDB,ctx,analyser,srcURL
 const songs=()=>$('#songs').showModal()
 $('#music').onclick=$('#track').onclick=songs
+const partSize=768*1024,maxBytes=32*1024*1024
+let musicBusy=false,musicAgain=false,cloud=new Map(),progress=$('#musicStatus')
+const report=t=>progress.textContent=t
+const openMusic=key=>new Promise((resolve,reject)=>{
+ let req=indexedDB.open('ThreenoteMusic:'+sessionKey+':'+key,1)
+ req.onupgradeneeded=()=>req.result.createObjectStore('files',{keyPath:'name'})
+ req.onsuccess=()=>resolve(req.result);req.onerror=reject
+})
+function fileOp(op,v,base=musicDB){
+ return new Promise((ok,bad)=>{let tx=base.transaction('files',op==='getAll'?'readonly':'readwrite'),r=tx.objectStore('files')[op](...(v===undefined?[]:[v]));tx.oncomplete=()=>ok(r.result);tx.onabort=()=>bad(tx.error)})
+}
 function updateTracks(){
  let box=$('#playlist');box.replaceChildren()
  tracks.forEach((f,i)=>{
- let r=el('div','','row');r.append(btn('▶ '+f.name,()=>{select(i);play();$('#songs').close()}),btn('✕',()=>{musicDB.transaction('files','readwrite').objectStore('files').delete(f.name);tracks.splice(i,1);if(i===track)select(-1);else if(i<track)track--;updateTracks()},'push'));box.append(r)
+ let r=el('div','','row'),s=cloud.get(f.name)
+ r.append(btn('▶ '+f.name,()=>{select(i);play();$('#songs').close()}),el('small',s?.ready&&!s.removed&&s.hash===f.tnHash?'☁ ✓':'На устройстве'),btn('✕',()=>removeTrack(f),'push'));box.append(r)
  })
+ if(!tracks.length)box.textContent='Плейлист пуст'
 }
-function initMusic(){
- let req=indexedDB.open('ThreenoteMusic:'+sessionKey+':'+(session?.user.id||'guest'),1)
- req.onupgradeneeded=()=>req.result.createObjectStore('files',{keyPath:'name'})
- req.onsuccess=()=>{musicDB=req.result;let all=musicDB.transaction('files').objectStore('files').getAll();all.onsuccess=()=>{tracks=all.result;updateTracks();if(tracks.length)select(0)}}
+function pushTrack(f){tracks.push(f);if(track<0)select(0);updateTracks()}
+async function initMusic(){
+ $('#copyMusic').hidden=!session
+ try{
+ musicDB=await openMusic(session?.user.id||'guest');tracks=await fileOp('getAll');updateTracks();if(tracks.length)select(0)
+ if(!session)report('Войди через настройки для обмена музыкой.');else if(!busy)musicSync()
+ }catch{report('Ошибка открытия фонотеки')}
 }
-$('#audiofiles').onchange=e=>{
- if(!musicDB)return alert('Нет доступа к хранилищу')
- for(let f of e.target.files){
- let tx=musicDB.transaction('files','readwrite');tx.objectStore('files').put(f)
- tx.onabort=()=>alert('Не хватило места для музыки')
- tx.oncomplete=()=>{let idx=tracks.findIndex(x=>x.name===f.name);if(idx<0)tracks.push(f);else tracks[idx]=f;updateTracks();if(track<0||track===idx)select(Math.max(0,idx))}
- }e.target.value=''
+async function ingest(files){
+ if(!musicDB)return
+ for(let f of files){
+ if(!f.size||f.size>maxBytes||(!f.type.startsWith('audio/')&&!/\.(mp3|wav|m4a|ogg|aac|flac)$/i.test(f.name))){alert('Нужен аудиофайл до 32 МБ: '+f.name);continue}
+ if(tracks.some(t=>t.name===f.name)){alert('Такое имя уже есть: '+f.name+'. Переименуй файл для добавления второй версии.');continue}
+ try{await fileOp('add',f);f.readded=true;pushTrack(f)}catch{report('Не удалось записать файл. Проверь свободное место.')}
+ }
+ if(session)sync()
 }
+$('#audiofiles').onchange=async e=>{let files=Array.from(e.target.files);e.target.value='';await ingest(files)}
+$('#copyMusic').onclick=async()=>{
+ let guest=await openMusic('guest'),files=await fileOp('getAll',undefined,guest);guest.close()
+ let fresh=files.filter(f=>!tracks.some(t=>t.name===f.name))
+ if(!fresh.length)return alert('Нет новых треков из локального плейлиста')
+ if(confirm('Скопировать в аккаунт треков: '+fresh.length+'?'))await ingest(fresh)
+}
+async function digest(blob){
+ let data=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())
+ return Array.from(new Uint8Array(data),x=>x.toString(16).padStart(2,'0')).join('')
+}
+async function hashFile(f){
+ if(!f.tnHash)f.tnHash=await digest(f)
+ return f.tnHash
+}
+function encode(blob){return new Promise((ok,bad)=>{let reader=new FileReader();reader.onload=()=>ok(reader.result.split(',')[1]);reader.onerror=bad;reader.readAsDataURL(blob)})}
+function media(kind,meta,body=''){return {tn_kind:kind,meta,title:'',folder:'',body,time:Date.now(),deleted:true}}
+async function putRow(key,payload,old){
+ let rev=id(),res=old?await api(table+'?select=rev&id=eq.'+key+'&rev=eq.'+old+'&payload->>tn_kind=eq.'+payload.tn_kind,'PATCH',{rev,payload}):await api(table+'?select=rev','POST',{owner:session.user.id,id:key,rev,payload})
+ if(res[0]?.rev!==rev)throw Error('version')
+ return rev
+}
+async function catalog(){
+ let fresh=new Map()
+ for(let offset=0;offset<10000;offset+=100){
+ let rows=await api(table+'?select=id,rev,meta:payload->meta&payload->>tn_kind=eq.audio5&order=change_no.asc&offset='+offset+'&limit=100')
+ for(let r of rows){let m=r.meta;if(m&&typeof m.name==='string'&&Array.isArray(m.parts)&&m.size<=maxBytes&&m.parts.length<=43&&m.parts.every(x=>/^[a-f0-9-]{36}$/.test(x)))fresh.set(m.name,{...m,key:r.id,revision:r.rev})}
+ if(rows.length<100)break
+ }
+ cloud=fresh
+}
+async function mark(m){
+ let {key,revision,...data}=m
+ m.revision=await putRow(key,media('audio5',data),revision)
+ cloud.set(m.name,m)
+}
+async function upload(f,m){
+ let hash=await hashFile(f)
+ if(m&&m.hash!==hash&&!m.removed)throw Error('name')
+ if(!m||m.removed){
+ let nameHash=await digest(new Blob([f.name])),key=nameHash.slice(0,32).replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/,'$1-$2-$3-$4-$5')
+ m={name:f.name,type:f.type,size:f.size,hash,parts:Array.from({length:Math.ceil(f.size/partSize)},id),key,revision:m?.revision,ready:false};await mark(m)
+ }
+ if(m.ready)return
+ let done=await api(table+'?select=id&payload->>tn_kind=eq.part5&id=in.('+m.parts.join(',')+')')
+ for(let [i,k] of m.parts.entries()){
+ if(done.some(r=>r.id===k))continue
+ report('Отправка '+f.name+' · '+(i+1)+'/'+m.parts.length)
+ await putRow(k,media('part5',{parent:m.key},await encode(f.slice(i*partSize,(i+1)*partSize))))
+ }
+ await mark({...m,ready:true})
+}
+async function download(m){
+ let parts=[]
+ for(let [i,k] of m.parts.entries()){
+ report('Загрузка '+m.name+' · '+(i+1)+'/'+m.parts.length)
+ let [r]=await api(table+'?select=payload&id=eq.'+k+'&payload->>tn_kind=eq.part5')
+ let bytes=atob(r.payload.body);parts.push(Uint8Array.from(bytes,c=>c.charCodeAt(0)))
+ }
+ let f=new File(parts,m.name,{type:m.type||'audio/mpeg'})
+ if(f.size!==m.size||await hashFile(f)!==m.hash)throw Error('integrity')
+ if(!tracks.some(t=>t.name===m.name)){await fileOp('add',f);pushTrack(f)}
+}
+async function dropFile(f){
+ let i=tracks.indexOf(f);if(i<0)return
+ await fileOp('delete',f.name);tracks.splice(i,1)
+ if(i===track)select(tracks.length?0:-1);else if(i<track)track--
+ updateTracks()
+}
+async function removeTrack(f){
+ if(musicBusy)return report('Дождись завершения синхронизации')
+ if(!confirm('Убрать «'+f.name+'» из плеера'+(session?' на всех устройствах':'')+'? Исходный файл останется.'))return
+ musicBusy=true
+ try{
+ if(session){
+ await catalog();let m=cloud.get(f.name)
+ if(m&&!m.removed&&m.hash===await hashFile(f)){
+ await mark({...m,removed:true,ready:false,removedAt:Date.now()})
+ for(let k of m.parts){
+ let [row]=await api(table+'?select=rev&id=eq.'+k+'&payload->>tn_kind=eq.part5')
+ if(row)await putRow(k,media('part5',{}),row.rev)
+ }
+ }}
+ await dropFile(f);report('Трек убран')
+ }catch{report('Не удалось завершить удаление. Проверь подключение.')}finally{musicBusy=false}
+}
+async function musicSync(){
+ if(!session||!musicDB||!localStorage.getItem(sessionKey))return
+ if(musicBusy){musicAgain=true;return}
+ musicBusy=true
+ try{
+ await catalog();let conflicts=[],pending=false
+ for(let f of [...tracks]){
+ let m=cloud.get(f.name)
+ if(f.size>maxBytes){conflicts.push(f.name+' больше 32 МБ');continue}
+ if(m?.removed&&m.hash===await hashFile(f)&&!f.readded){await dropFile(f);continue}
+ if(m&&!m.removed&&m.hash!==await hashFile(f)){conflicts.push(f.name+' — разные версии, переименуй одну');continue}
+ await upload(f,m);f.readded=false
+ }
+ for(let m of cloud.values())if(!m.removed&&!tracks.some(t=>t.name===m.name)){
+ if(m.ready)await download(m);else pending=true
+ }
+ report(conflicts.length?conflicts.join('; '):pending?'Жду завершения отправки с другого устройства':'Синхронизировано · '+tracks.length+' треков')
+ }catch(e){report('Музыка не синхронизирована. Проверь сеть и место. Повторить можно кнопкой ниже.')}
+ finally{musicBusy=false;updateTracks();if(musicAgain){musicAgain=false;setTimeout(musicSync,800)}}
+}
+$('#musicSync').onclick=()=>session?sync():report('Сначала войди через настройки')
 function select(i){
  audio.pause();if(srcURL)URL.revokeObjectURL(srcURL);track=i;$('#seek').value=0;$('#time').textContent='00:00'
  $('#track').textContent=i<0?'＋ Добавить музыку':tracks[i].name
@@ -209,17 +335,26 @@ $('#filter').onchange=e=>{folderView(e.target.value)}
 $('#q').oninput=list
 $('#star').onclick=()=>{current.star=!current.star;change()}
 $('#folder').onclick=()=>{let x=prompt('Название папки. Очистите поле, чтобы убрать из папки.',current.folder);if(x!==null){current.folder=x.trim();filter='';change()}}
-$('#trash').onclick=()=>{current.deleted=!current.deleted;touch(current);openNote(null)}
+function trashNote(n){
+ if(!n.deleted&&!confirm('Переместить «'+nameOf(n)+'» в корзину?'))return
+ n.deleted=!n.deleted;touch(n);if(current===n)openNote(null);else list()
+}
+function eraseNote(n){
+ if(!n.deleted||!confirm('Удалить «'+nameOf(n)+'» навсегда на всех устройствах? Восстановить из корзины будет нельзя.'))return
+ let tomb={id:n.id,rev:n.rev,title:'',body:'',folder:'',star:false,deleted:true,purged:true}
+ notes[notes.indexOf(n)]=tomb;touch(tomb);list()
+}
+$('#trash').onclick=()=>trashNote(current)
 $('#options').onclick=()=>$('#settings').showModal()
 $('#close').onclick=()=>$('#settings').close()
-$('#export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(notes)],{type:'application/json'}));a.download='ThreeNote.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+$('#export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(notes.filter(n=>!n.purged))],{type:'application/json'}));a.download='ThreeNote.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
 $('#import').onclick=()=>$('#file').click()
 async function merge(data){
  if(data.Notes&&Array.isArray(data.Notes))data=data.Notes.map(n=>{let folder=n.Folder||'',p=folder,seen=new Set([p]);while(data.Parents?.[p]&&!seen.has(data.Parents[p])&&data.Parents[p]!=='Все проекты'){p=data.Parents[p];seen.add(p);folder=p+'/'+folder}
  return {title:n.Path?n.Path.split(/[\\/]/).at(-1):n.Body.split('\n')[0].replace(/^#+/,'').trim().slice(0,75),body:n.Body,folder,star:n.Pin,time:Date.parse(n.Changed||n.Created)||Date.now()}})
  if(!Array.isArray(data)||!data.every(n=>['title','body','folder'].every(k=>typeof n[k]==='string')))throw Error()
  let sig=n=>JSON.stringify([n.title,n.body,n.folder,n.tags||'',n.photo||'',n.song||'',!!n.deleted,!!n.star]),seen=new Set(notes.map(sig))
- let copies=data.filter(n=>!seen.has(sig(n))).map(n=>({title:n.title,body:n.body,folder:n.folder,tags:String(n.tags||''),photo:/^data:image\/(jpeg|webp|png);base64,/.test(n.photo)?n.photo:'',song:String(n.song||''),star:!!n.star,deleted:!!n.deleted,time:Number(n.time)||Date.now(),id:id(),dirty:true,stamp:id()}))
+ let copies=data.filter(n=>!n.purged&&!seen.has(sig(n))).map(n=>({title:n.title,body:n.body,folder:n.folder,tags:String(n.tags||''),photo:/^data:image\/(jpeg|webp|png);base64,/.test(n.photo)?n.photo:'',song:String(n.song||''),star:!!n.star,deleted:!!n.deleted,time:Number(n.time)||Date.now(),id:id(),dirty:true,stamp:id()}))
  if(!copies.length)return alert('Все записи уже есть')
  if(!confirm('Добавить записей: '+copies.length+' • '+(session?session.user.email:'только на этом устройстве')+'?'))return
  await new Promise((ok,bad)=>{let tx=db.transaction('notes','readwrite');tx.oncomplete=ok;tx.onabort=bad;for(let n of copies)tx.objectStore('notes').add(n)})
@@ -294,22 +429,23 @@ async function sync(){
  // Keep the cursor in memory. A fresh launch reconciles the complete local cache.
  const index=new Map(notes.map(n=>[n.id,n]))
  for(let page=0;page<50;page++){
- const rows=await api(table+'?change_no=gt.'+cursor+'&order=change_no.asc&limit=100')
+ const rows=await api(table+'?change_no=gt.'+cursor+'&payload->>tn_kind=is.null&order=change_no.asc&limit=100')
  for(const r of rows){
  if(!Number.isSafeInteger(r.change_no)||r.change_no<=cursor)throw Error('cursor')
+ if(r.payload.tn_kind){cursor=r.change_no;continue}
  const local=index.get(r.id)
  if(local?.stamp===r.rev){
  if(local.dirty){local.rev=r.rev;local.dirty=false;persist(local)}
  }else if(local?.rev!==r.rev){
  const n={...r.payload,id:r.id,rev:r.rev,stamp:r.rev,dirty:false}
  if(local){
- if(local.dirty){
+ if(local.dirty&&!local.purged){
  const copy={...local,id:id(),rev:null,title:nameOf(local)+' (конфликт)',stamp:id(),deleted:false}
  notes.push(copy);persist(copy);conflict=true
  if(current===local)openNote(copy,document.body.classList.contains('editing'))
  }
  notes[notes.indexOf(local)]=n
- if(local===current)openNote(n,document.body.classList.contains('editing'))
+ if(local===current)openNote(n.purged?null:n,document.body.classList.contains('editing'))
  }else notes.push(n)
  index.set(n.id,n);persist(n)
  }
@@ -320,12 +456,12 @@ async function sync(){
  }
  for(const n of notes.filter(n=>n.dirty)){
  const {title,body,folder,star,deleted,time,stamp,rev}=n
- const row={rev:stamp,payload:{title,body,folder,star,deleted,time,tags:n.tags||'',photo:n.photo||'',song:n.song||''}}
+ const row={rev:stamp,payload:{title,body,folder,star,deleted,time,purged:!!n.purged,tags:n.tags||'',photo:n.photo||'',song:n.song||''}}
  const res=rev?await api(table+'?select=rev&id=eq.'+n.id+'&rev=eq.'+rev,'PATCH',row):await api(table+'?select=rev','POST',{...row,id:n.id,owner:session.user.id})
  if(res[0]?.rev!==stamp){cursor=0;throw Error('revision')}
  n.rev=stamp;n.dirty=n.stamp!==stamp;persist(n)
  }
- retryCount=0
+ retryCount=0;musicSync()
  const pending=notes.some(n=>n.dirty)
  if(pending)again=true
  state(conflict?'Обе версии сохранены · найдите «конфликт»':pending?'Есть локальные изменения':'Синхронизировано')
@@ -366,7 +502,7 @@ async function init(){
  safe.onupgradeneeded=()=>safe.result.createObjectStore('backups')
  safe.onsuccess=()=>{let tx=safe.result.transaction('backups','readwrite'),os=tx.objectStore('backups');let check=os.get('before5');check.onsuccess=()=>{if(!check.result)os.add(read.result,'before5')};tx.oncomplete=()=>safe.result.close()}
  }
- notes=read.result.sort((a,b)=>b.time-a.time)
+ notes=read.result.filter(n=>!n.tn_kind).sort((a,b)=>b.time-a.time)
  initMusic();$('#guest').hidden=!session;openNote(null);state('Только на этом устройстве')
  document.body.inert=false
  sync();window.ononline=()=>sync()
